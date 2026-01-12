@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مقامـــاتي - الموسوعة الشاملة</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- متغيرات التصميم --- */
+        :root {
+            --bg-dark: #0F172A;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --gold: #D4AF37;
+            --gold-light: #F3E5AB;
+            --gold-dim: #8a701e;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --glass-border: rgba(212, 175, 55, 0.2);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --app-width: 430px;
+            --nav-height: 70px;
+            --ease: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; outline: none; }
+
+        body {
+            background-color: #050911;
+            background-image: 
+                radial-gradient(circle at 50% 0%, #1e293b 0%, transparent 80%),
+                repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.02) 0px, transparent 2px, transparent 15px);
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- إطار التطبيق --- */
+        .app-frame {
+            width: 100%;
+            height: 100%;
+            max-width: var(--app-width);
+            max-height: 900px;
+            background-color: rgba(15, 23, 42, 0.98);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.8);
+        }
+
+        @media (min-width: 480px) {
+            .app-frame {
+                height: 90vh;
+                border-radius: 40px;
+                border: 8px solid #1a202c;
+                box-shadow: 0 0 0 2px #334155, 0 25px 50px -12px rgba(0,0,0,0.5);
+            }
+        }
+
+        /* --- المحتوى --- */
+        .scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            padding-bottom: calc(var(--nav-height) + 20px);
+            scrollbar-width: none;
+        }
+        .scroll-container::-webkit-scrollbar { display: none; }
+
+        h1, h2, h3, .font-art { font-family: 'Amiri', serif; }
+
+        /* --- الشعار (Logo) --- */
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .app-logo-svg {
+            width: 42px;
+            height: 42px;
+            fill: var(--gold);
+            filter: drop-shadow(0 0 5px rgba(212,175,55,0.4));
+        }
+
+        /* --- شاشات الدخول (Auth) --- */
+        .auth-screen {
+            position: absolute;
+            inset: 0;
+            background: var(--bg-dark);
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 30px;
+            transition: 0.5s var(--ease);
+        }
+        .auth-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: white;
+            font-family: 'Tajawal';
+            text-align: right;
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(212,175,55,0.3);
+        }
+
+        /* --- الهيدر --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .brand h1 {
+            font-size: 26px;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--gold), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .user-avatar {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-dark);
+            font-weight: bold;
+            font-family: 'Amiri';
+            font-size: 18px;
+        }
+
+        /* --- التبويبات السفلية (Bottom Nav) --- */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: var(--nav-height);
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 10px; /* Safe area for iOS */
+            z-index: 50;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 60px;
+        }
+        .nav-item i { font-size: 24px; transition: 0.3s; }
+        .nav-item.active { color: var(--gold); }
+        .nav-item.active i { transform: translateY(-2px); text-shadow: 0 0 10px rgba(212,175,55,0.4); }
+
+        /* --- الفلاتر --- */
+        .filters {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 20px;
+            scrollbar-width: none;
+        }
+        .filter-chip {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 8px 20px;
+            border-radius: 50px;
+            color: var(--text-muted);
+            font-size: 13px;
+            white-space: nowrap;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .filter-chip.active {
+            background: var(--gold);
+            color: var(--bg-dark);
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+        }
+
+        /* --- البطاقات --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .card-base {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .card-base:active { transform: scale(0.98); }
+        
+        /* بطاقات المقامات */
+        .maqam-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .maqam-icon-box {
+            width: 38px; height: 38px;
+            background: rgba(212,175,55,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 20px;
+        }
+
+        /* بطاقات الدروس */
+        .lesson-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+            padding: 20px;
+        }
+        .lesson-img {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 24px;
+            border: 1px solid var(--glass-border);
+        }
+        .lesson-content h3 { font-size: 18px; color: var(--text-main); margin-bottom: 4px; }
+        .lesson-content p { font-size: 12px; color: var(--text-muted); }
+
+        /* --- واجهة الاختبار (Quiz) --- */
+        .quiz-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .question-box {
+            background: rgba(255,255,255,0.05);
+            padding: 30px 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            border: 1px solid var(--glass-border);
+        }
+        .question-text { font-size: 20px; font-family: 'Amiri'; margin-bottom: 10px; line-height: 1.6; }
+        .option-btn {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            color: var(--text-main);
+            font-family: 'Tajawal';
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option-btn:hover, .option-btn:active { background: rgba(212, 175, 55, 0.1); border-color: var(--gold); }
+        .option-btn.correct { background: #10b981; border-color: #10b981; color: white; }
+        .option-btn.wrong { background: #ef4444; border-color: #ef4444; color: white; }
+
+        /* --- واجهة التفاصيل (مشتركة) --- */
+        .full-view {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.4s var(--ease);
+        }
+        .full-view.active { transform: translateY(0); }
+        
+        /* --- البيانو والمشغل --- */
+        .piano-wrapper {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+            margin: 10px 0;
+            text-align: center;
+        }
+        .keys-flex { display: flex; justify-content: center; gap: 3px; direction: ltr; margin-top: 15px; }
+        .key {
+            width: 34px; height: 110px;
+            background: #e2e8f0; border-radius: 0 0 5px 5px;
+            position: relative; cursor: pointer;
+            box-shadow: 0 3px 0 #94a3b8;
+            transition: 0.1s;
+        }
+        .key:active { transform: translateY(3px); box-shadow: none; height: 107px; background: #cbd5e1; }
+        .key.black { background: #1e293b; color: white; height: 70px; z-index: 2; box-shadow: 0 3px 0 #0f172a; margin: 0 -10px; width: 28px; pointer-events: none; }
+        .key.accidental { background: #0f172a; color: white; z-index: 2; }
+        .key.quarter { background: linear-gradient(to bottom, #fefce8, var(--gold)); border: 1px solid var(--gold-dim); }
+
+        /* Footer / Rights */
+        .app-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 20px;
+        }
+        .app-footer a { color: var(--gold); text-decoration: none; }
+
+        /* Helpers */
+        .hidden { display: none; }
+        .section-view { display: none; animation: fadeIn 0.4s; }
+        .section-view.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-frame">
+        
+        <!-- === SPLASH SCREEN === -->
+        <div id="screen-splash" style="position:absolute; inset:0; background:var(--bg-dark); z-index:250; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:0.5s;">
+            <svg class="app-logo-svg" style="width:100px; height:100px; margin-bottom:20px;" viewBox="0 0 24 24">
+                <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 12l-2.5-2.25L12 11zm0 2.5l-5-2.5-5 2.5 10 5 10-5-5-2.5-5 2.5z"/>
+                <path d="M12 22l-10-5V7l10 5 10-5v10l-10 5z" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <h1 style="font-size:32px; color:var(--gold);">مقامـــاتي</h1>
+            <p style="color:var(--text-muted);">الموسوعة الموسيقية الشاملة</p>
+        </div>
+
+        <!-- === AUTH SCREEN (تسجيل الدخول) === -->
+        <div id="screen-auth" class="auth-screen hidden">
+            <div style="text-align:center; margin-bottom:40px;">
+                <svg class="app-logo-svg" style="width:60px; height:60px; margin-bottom:10px;" viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 12l-2.5-2.25L12 11zm0 2.5l-5-2.5-5 2.5 10 5 10-5-5-2.5-5 2.5z"/>
+                </svg>
+                <h2 style="font-size:24px; color:var(--text-main);">أهلاً بك مجدداً</h2>
+                <p style="color:var(--text-muted);">سجل الدخول لاستكشاف المقامات</p>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); loginUser();">
+                <input type="text" class="auth-input" placeholder="اسم المستخدم أو البريد" value="mohammed">
+                <input type="password" class="auth-input" placeholder="كلمة المرور" value="123456">
+                <button type="submit" class="auth-btn">تسجيل الدخول</button>
+            </form>
+
+            <div style="text-align:center; margin-top:20px;">
+                <p style="color:var(--text-muted); font-size:14px;">ليس لديك حساب؟ <span style="color:var(--gold); font-weight:bold; cursor:pointer;">أنشئ حساباً</span></p>
+            </div>
+
+            <!-- حقوق -->
+            <div class="app-footer">
+                &copy; جميع الحقوق محفوظة<br>
+                <a href="#">محمد عمر السقاف 2026</a>
+            </div>
+        </div>
+
+        <!-- === المحتوى الرئيسي (MAIN APP) === -->
+        <div id="main-app" class="hidden" style="height:100%; display:flex; flex-direction:column;">
+            <div class="scroll-container">
+                
+                <!-- Header -->
+                <header>
+                    <div class="logo-container">
+                        <svg class="app-logo-svg" viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zm0 9l2.5-1.25L12 12l-2.5-2.25L12 11zm0 2.5l-5-2.5-5 2.5 10 5 10-5-5-2.5-5 2.5z"/>
+                        </svg>
+                        <div class="brand">
+                            <h1>مقامـــاتي</h1>
+                            <span style="font-size:12px; color:var(--text-muted);">الموسوعة الموسيقية</span>
+                        </div>
+                    </div>
+                    <div class="user-avatar">م</div>
+                </header>
+
+                <!-- TAB 1: الرئيسية (Home) -->
+                <div id="tab-home" class="section-view active">
+                    <div class="filters">
+                        <div class="filter-chip active" onclick="filterMaqams('all', this)">الكل</div>
+                        <div class="filter-chip" onclick="filterMaqams('حزين', this)">حزين</div>
+                        <div class="filter-chip" onclick="filterMaqams('فرح', this)">فرح</div>
+                        <div class="filter-chip" onclick="filterMaqams('طرب', this)">طرب</div>
+                        <div class="filter-chip" onclick="filterMaqams('روحاني', this)">روحاني</div>
+                    </div>
+
+                    <div class="grid-2" id="grid-container">
+                        <!-- Cards will be here -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: دروس (Learn) -->
+                <div id="tab-learn" class="section-view">
+                    <h2 style="font-size:20px; color:var(--gold); margin-bottom:15px;">دروس نظرية</h2>
+                    
+                    <div class="card-base lesson-card" onclick="openLesson(0)">
+                        <div class="lesson-img"><i class="ph-fill ph-book-open"></i></div>
+                        <div class="lesson-content">
+                            <h3>أساسيات الموسيقى</h3>
+                            <p>تعرف على السلم الموسيقي والأبعاد.</p>
+                        </div>
+                        <i class="ph-bold ph-caret-left" style="margin-right:auto; color:var(--gold);"></i>
+                    </div>
+
+                    <div class="card-base lesson-card" onclick="openLesson(1)">
+                        <div class="lesson-img"><i class="ph-fill ph-music-note"></i></div>
+                        <div class="lesson-content">
+                            <h3>سر الربع تون</h3>
+                            <p>ما الذي يميز الموسيقى العربية؟</p>
+                        </div>
+                        <i class="ph-bold ph-caret-left" style="margin-right:auto; color:var(--gold);"></i>
+                    </div>
+
+                    <div class="card-base lesson-card" onclick="openLesson(2)">
+                        <div class="lesson-img"><i class="ph-fill ph-tree-structure"></i></div>
+                        <div class="lesson-content">
+                            <h3>علم الأجناس</h3>
+                            <p>كيف تتركب المقامات من عقود؟</p>
+                        </div>
+                        <i class="ph-bold ph-caret-left" style="margin-right:auto; color:var(--gold);"></i>
+                    </div>
+                </div>
+
+                <!-- TAB 3: اختبار (Quiz) -->
+                <div id="tab-quiz" class="section-view">
+                    <h2 style="font-size:20px; color:var(--gold); margin-bottom:15px; text-align:center;">اختبر معلوماتك</h2>
+                    
+                    <div class="quiz-container" id="quiz-ui">
+                        <div style="margin-bottom:20px; color:var(--text-muted);">السؤال <span id="q-num">1</span> من 3</div>
+                        <div class="question-box">
+                            <p class="question-text" id="q-text">ما هو المقام الذي يلقب بـ "أبو المقامات"؟</p>
+                        </div>
+                        <div id="q-options">
+                            <!-- Options generated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- TAB 4: حسابي (Profile) -->
+                 <div id="tab-profile" class="section-view">
+                    <div style="text-align:center; margin-top:40px;">
+                        <div class="user-avatar" style="width:80px; height:80px; font-size:32px; margin:0 auto 15px;">م</div>
+                        <h2 style="color:var(--text-main);">محمد السقاف</h2>
+                        <p style="color:var(--text-muted);">عاشق الموسيقى العربية</p>
+                    </div>
+                    
+                    <div style="margin-top:30px; display:grid; gap:10px;">
+                        <div class="card-base lesson-card">
+                            <div class="lesson-img"><i class="ph-fill ph-star"></i></div>
+                            <div class="lesson-content"><h3>المفضلة</h3></div>
+                        </div>
+                        <div class="card-base lesson-card" onclick="location.reload()">
+                            <div class="lesson-img"><i class="ph-fill ph-sign-out"></i></div>
+                            <div class="lesson-content"><h3>تسجيل خروج</h3></div>
+                        </div>
+                    </div>
+
+                    <div class="app-footer">
+                        برمجة وتصميم<br>
+                        <a href="#">محمد عمر السقاف 2026</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- === BOTTOM NAVIGATION === -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('home', this)">
+                    <i class="ph-fill ph-house"></i>
+                    <span>الرئيسية</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('learn', this)">
+                    <i class="ph-fill ph-book-bookmark"></i>
+                    <span>دروس</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('quiz', this)">
+                    <i class="ph-fill ph-question"></i>
+                    <span>اختبار</span>
+                </div>
+                <div class="nav-item" onclick="switchTab('profile', this)">
+                    <i class="ph-fill ph-user"></i>
+                    <span>حسابي</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- === DETAIL OVERLAY (Maqam & Lesson) === -->
+        <div id="detail-overlay" class="full-view">
+            <div style="padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display:flex; align-items:center;">
+                <button onclick="closeDetail()" style="background:transparent; border:1px solid var(--glass-border); color:white; width:40px; height:40px; border-radius:12px; display:flex; justify-content:center; align-items:center;">
+                    <i class="ph-bold ph-arrow-right"></i>
+                </button>
+                <h2 id="overlay-title" style="flex:1; text-align:center; font-size:20px;">العنوان</h2>
+                <div style="width:40px;"></div>
+            </div>
+            
+            <div id="overlay-content" class="scroll-container" style="padding-bottom:20px;">
+                <!-- Content injected here -->
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA (موسع ومفصل) ---
+        const maqamData = [
+            { 
+                id: 'bayati', 
+                name: 'مقام البياتي', 
+                mood: 'حزين', 
+                tags: ['شجن', 'شعبي', 'أصيل'], 
+                icon: 'ph-moon-stars',
+                desc: 'مقام البياتي هو "أم المقامات" وأكثرها استخداماً في الموسيقى العربية والشرقية والتركية. يمتاز بالشجن المعتدل الذي يميل إلى الفرح أحياناً والحزن أحياناً أخرى، مما يجعله مقاماً "شعبياً" قريباً من القلب. يرتكز المقام على درجة الدوكاه (Re)، وعلامته المميزة هي "المي نصف بيمول" (الربع تون) في الدرجة الثانية. يتكون من جنس بياتي على الأصل وجنس راست أو نهاوند على الفرع.',
+                details: 'يبدأ من الدوكاه (D)، ثم السيكاه (E half-flat)، ثم الفا (F)، والصول (G).',
+                scale: [ {n:'D',t:'w'}, {n:'E½♭',t:'q'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D',t:'w'} ] 
+            },
+            { 
+                id: 'rast', 
+                name: 'مقام الراست', 
+                mood: 'فرح', 
+                tags: ['فخامة', 'استقامة', 'سلطنة'], 
+                icon: 'ph-scales',
+                desc: 'مقام الراست يُلقب بـ "سيد المقامات" أو "أبو المقامات" نظراً لاشتقاق معظم المقامات منه. كلمة راست تعني "المستقيم" بالفارسية. يتميز بالفخامة والرزانة ويعبر عن الرجولة والكبرياء. هو المقام الأساسي لاختبار صوت المطرب وقدرته على السلطنة. يحتوي على ربع التون في الدرجة الثالثة (E half-flat) والسابعة (B half-flat).',
+                details: 'يرتكز على درجة الراست (C)، وينتقل بوضوح وقوة صعوداً وهبوطاً.',
+                scale: [ {n:'C',t:'w'}, {n:'D',t:'w'}, {n:'E½♭',t:'q'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B½♭',t:'q'}, {n:'C',t:'w'} ] 
+            },
+            { 
+                id: 'hijaz', 
+                name: 'مقام الحجاز', 
+                mood: 'روحاني', 
+                tags: ['خشوع', 'أذان', 'صحراء'], 
+                icon: 'ph-fire',
+                desc: 'مقام الحجاز هو مقام الروحانية والخشوع، وكثيراً ما يُرفع به الأذان وتُقرأ به آيات القرآن الكريم. سمي نسبة إلى بلاد الحجاز. يتميز بفاصل "البعد والنصف" بين الدرجة الثانية والثالثة، مما يعطيه طابعاً شرقياً عميقاً ومميزاً جداً لا تخطئه الأذن. يعبر عن الغموض، الصحراء، والحرارة العاطفية.',
+                details: 'يرتكز على الدوكاه (D). يتميز بوجود المي بيمول والفا دييز.',
+                scale: [ {n:'D',t:'w'}, {n:'E♭',t:'b'}, {n:'F♯',t:'b'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D',t:'w'} ] 
+            },
+            { 
+                id: 'sikah', 
+                name: 'مقام السيكاه', 
+                mood: 'طرب', 
+                tags: ['قديم', 'حب', 'ذكريات'], 
+                icon: 'ph-heart',
+                desc: 'مقام السيكاه هو مقام الطرب القديم، والبطء، والتراخي المحبب. يعتبر من أصعب المقامات لأنه يرتكز "أساساً" على درجة الربع تون (المي نصف بيمول)، مما يجعله يبدو وكأنه "معلق" أو "غير مستقر" للأذن الغربية، لكنه قمة الطرب للأذن العربية. يستخدم في الأغاني العاطفية الطويلة والمواويل.',
+                details: 'يبدأ من درجة السيكاه (E half-flat) صعوداً.',
+                scale: [ {n:'E½♭',t:'q'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D',t:'w'}, {n:'E½♭',t:'q'} ] 
+            },
+            { 
+                id: 'saba', 
+                name: 'مقام الصبا', 
+                mood: 'حزين', 
+                tags: ['بكاء', 'ألم', 'فراق'], 
+                icon: 'ph-cloud-rain',
+                desc: 'مقام الصبا هو مقام الحزن الشديد، البكاء، واللوعة. هو المقام الوحيد الذي لا يكتمل سلمه الموسيقي إلى الجواب (الأوكتاف) بنفس الأبعاد المعتادة، مما يجعله يبدو "ناقصاً" كقلب مجروح. يتميز بتقارب نغماته في البداية مما يخلق ضغطاً عاطفياً شديداً.',
+                details: 'يرتكز على الدوكاه (D).',
+                scale: [ {n:'D',t:'w'}, {n:'E½♭',t:'q'}, {n:'F',t:'w'}, {n:'G♭',t:'b'}, {n:'A',t:'w'}, {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D♭',t:'b'} ] 
+            },
+            { 
+                id: 'nahawand', 
+                name: 'مقام النهاوند', 
+                mood: 'حزين', 
+                tags: ['عاطفي', 'رومانسي', 'دراما'], 
+                icon: 'ph-drop',
+                desc: 'مقام النهاوند هو مقام العاطفة الرقيقة والحزن الشفاف. يشبه سلم "المينور" (Minor) في الموسيقى الغربية، لذلك لا يحتوي على أرباع التون، مما يجعله عالمياً وسهل العزف على الآلات الغربية كالبيانو والجيتار. يستخدم بكثرة في الموسيقى التصويرية والأغاني الرومانسية الحديثة.',
+                details: 'يرتكز على الراست (C) في الموسيقى العربية غالباً، أو الدوكاه.',
+                scale: [ {n:'C',t:'w'}, {n:'D',t:'w'}, {n:'E♭',t:'b'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A♭',t:'b'}, {n:'B',t:'w'}, {n:'C',t:'w'} ] 
+            },
+            { 
+                id: 'kurd', 
+                name: 'مقام الكرد', 
+                mood: 'روحاني', 
+                tags: ['حرية', 'عشق', 'بساطة'], 
+                icon: 'ph-bird',
+                desc: 'مقام الكرد هو مقام السهل الممتنع. يتميز بالبساطة والعذوبة المفرطة. يخلو من أرباع التون، ويعبر عن الحرية، الانطلاق، والعشق الصريح. أصبح هو المقام الأكثر استخداماً في الأغاني العربية الحديثة (Pop) لسهولته وجماله المباشر.',
+                details: 'يبدأ بنصف درجة (من D إلى Eb) مما يعطيه طابعاً مميزاً فوراً.',
+                scale: [ {n:'D',t:'w'}, {n:'E♭',t:'b'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D',t:'w'} ] 
+            },
+            { 
+                id: 'ajam', 
+                name: 'مقام العجم', 
+                mood: 'فرح', 
+                tags: ['قوة', 'غربي', 'انتصار'], 
+                icon: 'ph-sun',
+                desc: 'مقام العجم يطابق السلم الكبير (Major Scale) الغربي تماماً. هو مقام القوة، العظمة، الجهارة، والانتصار. تخلو نغماته من الشجن، وتميل إلى الوضوح والمباشرة. يستخدم في الأناشيد الوطنية، المارشات العسكرية، وأغاني الأعراس المفرحة.',
+                details: 'يرتكز على العجم (Bb) أو الراست (C) (عجم عشيران).',
+                scale: [ {n:'B♭',t:'b'}, {n:'C',t:'w'}, {n:'D',t:'w'}, {n:'E♭',t:'b'}, {n:'F',t:'w'}, {n:'G',t:'w'}, {n:'A',t:'w'}, {n:'B♭',t:'b'} ] 
+            }
+        ];
+
+        const lessons = [
+            { title: "أساسيات الموسيقى", text: "تتكون الموسيقى من 7 نغمات أساسية (دو، ري، مي، فا، صول، لا، سي). المسافة بين النغمة والأخرى تسمى 'بعد'. في الموسيقى الغربية أصغر مسافة هي 'نصف بعد'، أما في العربية فلدينا 'ربع بعد'." },
+            { title: "سر الربع تون", text: "الربع تون (نصف بيمول) هو العلامة الفارقة للموسيقى العربية. هو صوت يقع في المنتصف تماماً بين النغمة الطبيعية والمنخفضة، مما يعطي إحساساً فريداً لا تجده في البيانو الغربي." },
+            { title: "علم الأجناس", text: "المقام لا يحفظ ككتلة واحدة، بل يقسم إلى 'عقود' أو 'أجناس'. كل جنس يتكون من 3 أو 4 أو 5 نغمات متتالية. تركيب جنسين معاً (جنس الأصل + جنس الفرع) يشكل المقام." }
+        ];
+
+        const quizQuestions = [
+            { q: "ما هو المقام الذي يلقب بـ 'أبو المقامات'؟", options: ["الراست", "البياتي", "النهاوند"], correct: 1 },
+            { q: "أي من هذه المقامات لا يحتوي على ربع تون؟", options: ["السيكاه", "النهاوند", "الصبا"], correct: 1 },
+            { q: "مقام الحجاز يتميز بوجود...", options: ["بعد ونصف", "ربع تون فقط", "أبعاد كاملة"], correct: 0 }
+        ];
+
+        // --- INIT ---
+        window.onload = () => {
+            // Splash Animation
+            setTimeout(() => {
+                const splash = document.getElementById('screen-splash');
+                splash.style.opacity = 0;
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    // Show Auth Screen after splash
+                    document.getElementById('screen-auth').classList.remove('hidden');
+                }, 500);
+            }, 2500);
+        };
+
+        // --- AUTH LOGIC ---
+        function loginUser() {
+            const authScreen = document.getElementById('screen-auth');
+            const mainApp = document.getElementById('main-app');
+            const btn = authScreen.querySelector('button');
+            
+            btn.innerHTML = 'جاري التحقق...';
+            btn.style.opacity = 0.7;
+
+            setTimeout(() => {
+                authScreen.style.opacity = 0;
+                setTimeout(() => {
+                    authScreen.style.display = 'none';
+                    mainApp.classList.remove('hidden');
+                    // Trigger initial renders
+                    filterMaqams('all', document.querySelector('.filter-chip'));
+                    initQuiz();
+                }, 500);
+            }, 1000);
+        }
+
+        // --- TABS LOGIC ---
+        function switchTab(tabName, el) {
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            
+            document.querySelectorAll('.section-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // --- MAQAM LOGIC ---
+        function filterMaqams(mood, el) {
+            if(el) {
+                document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            const grid = document.getElementById('grid-container');
+            grid.innerHTML = '';
+            
+            const filtered = mood === 'all' ? maqamData : maqamData.filter(m => m.mood === mood);
+            
+            filtered.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'card-base maqam-card';
+                card.onclick = () => openMaqamDetail(m);
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between;">
+                        <div class="maqam-icon-box"><i class="ph-fill ${m.icon}"></i></div>
+                        <span style="font-size:11px; color:var(--gold); border:1px solid var(--gold-dim); padding:2px 8px; border-radius:10px; height:fit-content;">${m.mood}</span>
+                    </div>
+                    <div>
+                        <h3 style="font-size:18px;">${m.name}</h3>
+                        <p style="font-size:12px; color:var(--text-muted);">${m.tags.join(' • ')}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openMaqamDetail(maqam) {
+            const overlay = document.getElementById('detail-overlay');
+            const title = document.getElementById('overlay-title');
+            const content = document.getElementById('overlay-content');
+            
+            title.textContent = maqam.name;
+            
+            let keysHTML = '';
+            maqam.scale.forEach(n => {
+                let cls = 'key';
+                if (n.t === 'b') cls += ' accidental';
+                if (n.t === 'q') cls += ' quarter';
+                keysHTML += `<div class="${cls}" onclick="playTone()"><span style="position:absolute; bottom:-25px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:bold; color:#64748b">${n.n}</span></div>`;
+            });
+
+            content.innerHTML = `
+                <div class="piano-wrapper">
+                    <p style="font-size:14px; color:var(--text-muted);">السلم الموسيقي</p>
+                    <div class="keys-flex">
+                        ${keysHTML}
+                    </div>
+                </div>
+                
+                <div style="padding:24px;">
+                    <h3 style="color:var(--gold); margin-bottom:10px;">عن المقام</h3>
+                    <p style="line-height:1.8; color:var(--text-main); margin-bottom:20px; font-size:15px; text-align:justify;">${maqam.desc}</p>
+                    
+                    <h3 style="color:var(--gold); margin-bottom:10px; font-size:16px;">البناء الموسيقي</h3>
+                    <p style="line-height:1.6; color:var(--text-muted); margin-bottom:20px; font-size:14px;">${maqam.details}</p>
+
+                    <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px; border:1px solid var(--glass-border);">
+                        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                            <i class="ph-fill ph-play-circle" style="font-size:32px; color:var(--gold);"></i>
+                            <div>
+                                <div style="font-weight:bold;">مثال صوتي</div>
+                                <div style="font-size:12px; color:var(--text-muted);">ارتجال على ${maqam.name}</div>
+                            </div>
+                        </div>
+                        <div style="height:4px; background:rgba(255,255,255,0.1); border-radius:2px; margin-top:5px;">
+                            <div style="width:30%; height:100%; background:var(--gold); border-radius:2px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            overlay.classList.add('active');
+        }
+
+        function openLesson(index) {
+            const l = lessons[index];
+            document.getElementById('overlay-title').textContent = l.title;
+            document.getElementById('overlay-content').innerHTML = `
+                <div style="padding:24px;">
+                    <i class="ph-duotone ph-book-open-text" style="font-size:64px; color:var(--gold); display:block; margin:0 auto 20px;"></i>
+                    <p style="font-size:18px; line-height:1.8; color:var(--text-main); text-align:justify;">${l.text}</p>
+                </div>
+            `;
+            document.getElementById('detail-overlay').classList.add('active');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-overlay').classList.remove('active');
+        }
+
+        // --- QUIZ LOGIC ---
+        let currentQ = 0;
+        function initQuiz() { renderQuestion(); }
+        function renderQuestion() {
+            const q = quizQuestions[currentQ];
+            document.getElementById('q-num').textContent = currentQ + 1;
+            document.getElementById('q-text').textContent = q.q;
+            const optsDiv = document.getElementById('q-options');
+            optsDiv.innerHTML = '';
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(btn, idx, q.correct);
+                optsDiv.appendChild(btn);
+            });
+        }
+        function checkAnswer(btn, idx, correctIdx) {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+            if(idx === correctIdx) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('wrong');
+                btns[correctIdx].classList.add('correct');
+            }
+            setTimeout(() => {
+                currentQ = (currentQ + 1) % quizQuestions.length;
+                renderQuestion();
+            }, 1500);
+        }
+
+        // --- AUDIO ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.frequency.value = 440; 
+            g.gain.setValueAtTime(0, audioCtx.currentTime);
+            g.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+        }
+
+    </script>
+</body>
+</html>
